@@ -5,3 +5,4 @@ An attempt to recreate MS-DOS Executive from Windows 3.0.
 ## Supported functions
 
 - List drives present on the system
+- Highlight current drive

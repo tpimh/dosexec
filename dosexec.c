@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <direct.h>     // _getdrive
 
 #define APP_NAME "DosExec"
 
@@ -11,6 +12,9 @@
 #define DRIVE_BTN_X   4
 #define DRIVE_BTN_Y   4
 #define DRIVE_BTN_GAP 4
+
+// Current drive index
+static int  g_curDrive = -1;
 
 // Create a button for every drive present on the system
 static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
@@ -37,12 +41,31 @@ static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
   }
 }
 
+// Select the specified drive and update the UI accordingly
+static void SelectDrive(HWND hWnd, int drive)
+{
+  if (g_curDrive == drive)
+    return; // do nothing if the drive is already selected
+
+  if (g_curDrive >= 0)
+    // remove pressed state from the previously selected drive button
+    SendMessage(GetDlgItem(hWnd, IDC_DRIVE_BASE + g_curDrive),
+                BM_SETSTATE, FALSE, 0L);
+
+  // set pressed state for the selected drive button
+  SendMessage(GetDlgItem(hWnd, IDC_DRIVE_BASE + drive),
+              BM_SETSTATE, TRUE, 0L);
+
+  g_curDrive = drive;
+}
+
 LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
   switch (msg)
   {
     case WM_CREATE:
       CreateDriveButtons(hWnd, ((LPCREATESTRUCT)lParam)->hInstance);
+      SelectDrive(hWnd, _getdrive() - 1);
       return 0;
 
     case WM_DESTROY:
