@@ -2,12 +2,52 @@
 
 #define APP_NAME "DosExec"
 
+// Drive buttons control IDs: 100..125 for drives A..Z
+#define IDC_DRIVE_BASE  100
+
+// Button pixel metrics
+#define DRIVE_BTN_W   32
+#define DRIVE_BTN_H   24
+#define DRIVE_BTN_X   4
+#define DRIVE_BTN_Y   4
+#define DRIVE_BTN_GAP 4
+
+// Create a button for every drive present on the system
+static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
+{
+  int  drive;
+  int  x = DRIVE_BTN_X;
+  char label[3];
+
+  label[1] = ':';
+  label[2] = '\0';
+
+  for (drive = 0; drive < 26; drive++)
+  {
+    if (GetDriveType(drive) == 0)
+      continue; // drive not present
+
+    label[0] = (char)('a' + drive);
+    CreateWindow("BUTTON", label,
+                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+                 x, DRIVE_BTN_Y, DRIVE_BTN_W, DRIVE_BTN_H,
+                 hWnd, (HMENU)(IDC_DRIVE_BASE + drive),
+                 hInstance, NULL);
+    x += DRIVE_BTN_W + DRIVE_BTN_GAP;
+  }
+}
+
 LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-  if (msg == WM_DESTROY)
+  switch (msg)
   {
-    PostQuitMessage(0);
-    return 0;
+    case WM_CREATE:
+      CreateDriveButtons(hWnd, ((LPCREATESTRUCT)lParam)->hInstance);
+      return 0;
+
+    case WM_DESTROY:
+      PostQuitMessage(0);
+      return 0;
   }
   return DefWindowProc(hWnd, msg, wParam, lParam);
 }
