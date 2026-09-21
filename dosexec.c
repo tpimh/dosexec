@@ -1,10 +1,13 @@
 #include <windows.h>
 #include <direct.h>     // _getdrive
+#include <stdlib.h>     // _MAX_PATH, _MAX_DRIVE
 
 #define APP_NAME "DosExec"
 
 // Drive buttons control IDs: 100..125 for drives A..Z
 #define IDC_DRIVE_BASE  100
+// Current path label control ID
+#define IDC_PATH_LABEL  126
 
 // Button pixel metrics
 #define DRIVE_BTN_W   32
@@ -15,13 +18,19 @@
 
 // Current drive index
 static int  g_curDrive = -1;
+// Absolute path to current directory
+static char g_curDir[_MAX_PATH] = "";
+// Current path label
+static HWND g_hPath = NULL;
+// Path label's X position
+static int  g_pathX = 0;
 
 // Create a button for every drive present on the system
 static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
 {
   int  drive;
   int  x = DRIVE_BTN_X;
-  char label[3];
+  char label[_MAX_DRIVE];
 
   label[1] = ':';
   label[2] = '\0';
@@ -39,6 +48,20 @@ static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
                  hInstance, NULL);
     x += DRIVE_BTN_W + DRIVE_BTN_GAP;
   }
+  // also create the current path label
+  g_hPath = CreateWindow("STATIC", "",
+                         WS_CHILD | WS_VISIBLE | SS_LEFT,
+                         x, DRIVE_BTN_Y + 4, 0, DRIVE_BTN_H,
+                         hWnd, (HMENU)IDC_PATH_LABEL, hInstance, NULL);
+  g_pathX = x; // will need X position on window resize
+}
+
+// Update the directory listing and path label
+static void ListDir(void)
+{
+  if (g_hPath)
+    // update the path label with new current directory
+    SetWindowText(g_hPath, g_curDir);
 }
 
 // Select the specified drive and update the UI accordingly
@@ -56,7 +79,13 @@ static void SelectDrive(HWND hWnd, int drive)
   SendMessage(GetDlgItem(hWnd, IDC_DRIVE_BASE + drive),
               BM_SETSTATE, TRUE, 0L);
 
+  g_curDir[0] = (char)('a' + drive);
+  g_curDir[1] = ':';
+  g_curDir[2] = '\\';
+  g_curDir[3] = '\0';
+
   g_curDrive = drive;
+  ListDir(); // finally update the UI
 }
 
 LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -66,6 +95,13 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
     case WM_CREATE:
       CreateDriveButtons(hWnd, ((LPCREATESTRUCT)lParam)->hInstance);
       SelectDrive(hWnd, _getdrive() - 1);
+      return 0;
+
+    case WM_SIZE:
+      if (g_hPath)
+        // from initial X position to the right edge of the window
+        MoveWindow(g_hPath, g_pathX, DRIVE_BTN_Y + 4,
+                   LOWORD(lParam) - g_pathX, DRIVE_BTN_H, TRUE);
       return 0;
 
     case WM_DESTROY:
