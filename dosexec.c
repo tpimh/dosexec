@@ -116,6 +116,27 @@ static void SelectDrive(HWND hWnd, int drive)
   ListDir(); // finally update the UI
 }
 
+// Open the currently selected file or directory
+static void OpenSelection(HWND hWnd)
+{
+  char item[15]; // 8.3 filename + square brackets for directories
+  int  sel;
+
+  sel = (int)SendMessage(g_hList, LB_GETCURSEL, 0, 0L);
+  if (sel == LB_ERR)
+    return;
+  SendMessage(g_hList, LB_GETTEXT, sel, (LPARAM)(LPSTR)item);
+
+  if (item[0] == '[')
+  {
+    // it's a directory
+    item[lstrlen(item) - 1] = '\0'; // remove the trailing ']'
+    lstrcat(g_curDir, item + 1);    // skip the leading '['
+    lstrcat(g_curDir, "\\");
+    ListDir();
+  }
+}
+
 LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
   switch (msg)
@@ -129,6 +150,11 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
       if (wParam >= IDC_DRIVE_BASE && wParam < IDC_DRIVE_BASE + 26)
       {
         SelectDrive(hWnd, wParam - IDC_DRIVE_BASE);
+        return 0;
+      }
+      else if (wParam == IDC_FILELISTBOX && HIWORD(lParam) == LBN_DBLCLK)
+      {
+        OpenSelection(hWnd);
         return 0;
       }
       break;
