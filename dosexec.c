@@ -1,5 +1,5 @@
 #include <windows.h>
-#include <direct.h>     // _getdrive
+#include <direct.h>     // _chdir, _chdrive, _getcwd, _getdrive
 #include <stdlib.h>     // _MAX_PATH, _MAX_DRIVE
 
 #define APP_NAME "DosExec"
@@ -76,15 +76,9 @@ static void ListDir(void)
 {
   if (g_hList)
   {
-    char spec[136];
-
-    // everything in the current directory
-    lstrcpy(spec, g_curDir);
-    lstrcat(spec, "*.*");
-
     // clear first
     SendMessage(g_hList, LB_RESETCONTENT, 0, 0L);
-    SendMessage(g_hList, LB_DIR, DDL_READWRITE | DDL_DIRECTORY, (LPARAM)(LPSTR)spec);
+    SendMessage(g_hList, LB_DIR, DDL_READWRITE | DDL_DIRECTORY, (LPARAM)(LPSTR)"*.*");
   }
 
   if (g_hPath)
@@ -98,6 +92,14 @@ static void SelectDrive(HWND hWnd, int drive)
   if (g_curDrive == drive)
     return; // do nothing if the drive is already selected
 
+  // change the current drive
+  if (_chdrive(drive + 1) != 0)
+    return; // do nothing if failed
+
+  // update the current directory
+  if (_getcwd(g_curDir, _MAX_PATH) == NULL)
+    return; // do nothing if failed
+
   if (g_curDrive >= 0)
     // remove pressed state from the previously selected drive button
     SendMessage(GetDlgItem(hWnd, IDC_DRIVE_BASE + g_curDrive),
@@ -106,11 +108,6 @@ static void SelectDrive(HWND hWnd, int drive)
   // set pressed state for the selected drive button
   SendMessage(GetDlgItem(hWnd, IDC_DRIVE_BASE + drive),
               BM_SETSTATE, TRUE, 0L);
-
-  g_curDir[0] = (char)('a' + drive);
-  g_curDir[1] = ':';
-  g_curDir[2] = '\\';
-  g_curDir[3] = '\0';
 
   g_curDrive = drive;
   ListDir(); // finally update the UI
@@ -131,8 +128,15 @@ static void OpenSelection(HWND hWnd)
   {
     // it's a directory
     item[lstrlen(item) - 1] = '\0'; // remove the trailing ']'
-    lstrcat(g_curDir, item + 1);    // skip the leading '['
-    lstrcat(g_curDir, "\\");
+
+    // change the current directory skipping the leading '['
+    if (_chdir(item + 1) != 0)
+      return;
+
+    // update the current directory after changing it
+    if (_getcwd(g_curDir, _MAX_PATH) == NULL)
+      return;
+
     ListDir();
   }
 }
