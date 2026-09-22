@@ -8,6 +8,8 @@
 #define IDC_DRIVE_BASE  100
 // Current path label control ID
 #define IDC_PATH_LABEL  126
+// File list box control ID
+#define IDC_FILELISTBOX 127
 
 // Button pixel metrics
 #define DRIVE_BTN_W   32
@@ -15,6 +17,7 @@
 #define DRIVE_BTN_X   4
 #define DRIVE_BTN_Y   4
 #define DRIVE_BTN_GAP 4
+#define FILELIST_TOP  (DRIVE_BTN_Y + DRIVE_BTN_H + DRIVE_BTN_GAP)
 
 // Current drive index
 static int  g_curDrive = -1;
@@ -24,6 +27,8 @@ static char g_curDir[_MAX_PATH] = "";
 static HWND g_hPath = NULL;
 // Path label's X position
 static int  g_pathX = 0;
+// File list box
+static HWND g_hList = NULL;
 
 // Create a button for every drive present on the system
 static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
@@ -54,11 +59,31 @@ static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
                          x, DRIVE_BTN_Y + 4, 0, DRIVE_BTN_H,
                          hWnd, (HMENU)IDC_PATH_LABEL, hInstance, NULL);
   g_pathX = x; // will need X position on window resize
+  // also create file list box
+  g_hList = CreateWindow("LISTBOX", NULL,
+                         WS_CHILD | WS_VISIBLE | WS_BORDER |
+                         WS_VSCROLL | WS_HSCROLL |
+                         LBS_NOTIFY | LBS_MULTICOLUMN,
+                         0, FILELIST_TOP, 0, 0,
+                         hWnd, (HMENU)IDC_FILELISTBOX, hInstance, NULL);
 }
 
 // Update the directory listing and path label
 static void ListDir(void)
 {
+  if (g_hList)
+  {
+    char spec[136];
+
+    // everything in the current directory
+    lstrcpy(spec, g_curDir);
+    lstrcat(spec, "*.*");
+
+    // clear first
+    SendMessage(g_hList, LB_RESETCONTENT, 0, 0L);
+    SendMessage(g_hList, LB_DIR, DDL_READWRITE | DDL_DIRECTORY, (LPARAM)(LPSTR)spec);
+  }
+
   if (g_hPath)
     // update the path label with new current directory
     SetWindowText(g_hPath, g_curDir);
@@ -110,6 +135,10 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
         // from initial X position to the right edge of the window
         MoveWindow(g_hPath, g_pathX, DRIVE_BTN_Y + 4,
                    LOWORD(lParam) - g_pathX, DRIVE_BTN_H, TRUE);
+      if (g_hList)
+        // fill all remaining space with the file list box
+        MoveWindow(g_hList, 0, FILELIST_TOP,
+                   LOWORD(lParam), HIWORD(lParam) - FILELIST_TOP, TRUE);
       return 0;
 
     case WM_DESTROY:
