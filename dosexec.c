@@ -97,6 +97,14 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
       SelectDrive(hWnd, _getdrive() - 1);
       return 0;
 
+    case WM_COMMAND:
+      if (wParam >= IDC_DRIVE_BASE && wParam < IDC_DRIVE_BASE + 26)
+      {
+        SelectDrive(hWnd, wParam - IDC_DRIVE_BASE);
+        return 0;
+      }
+      break;
+
     case WM_SIZE:
       if (g_hPath)
         // from initial X position to the right edge of the window
