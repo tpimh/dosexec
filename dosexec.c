@@ -30,8 +30,8 @@ static int  g_pathX = 0;
 // File list box
 static HWND g_hList = NULL;
 
-// Create a button for every drive present on the system
-static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
+// Create user interface controls
+static void CreateControls(HWND hWnd, HINSTANCE hInstance)
 {
   int  drive;
   int  x = DRIVE_BTN_X;
@@ -40,6 +40,7 @@ static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
   label[1] = ':';
   label[2] = '\0';
 
+  // create a button for every drive present on the system
   for (drive = 0; drive < 26; drive++)
   {
     if (GetDriveType(drive) == 0)
@@ -53,13 +54,15 @@ static void CreateDriveButtons(HWND hWnd, HINSTANCE hInstance)
                  hInstance, NULL);
     x += DRIVE_BTN_W + DRIVE_BTN_GAP;
   }
-  // also create the current path label
+
+  // create the current path label
   g_hPath = CreateWindow("STATIC", "",
                          WS_CHILD | WS_VISIBLE | SS_LEFT,
                          x, DRIVE_BTN_Y + 4, 0, DRIVE_BTN_H,
                          hWnd, (HMENU)IDC_PATH_LABEL, hInstance, NULL);
   g_pathX = x; // will need X position on window resize
-  // also create file list box
+
+  // create file list box
   g_hList = CreateWindow("LISTBOX", NULL,
                          WS_CHILD | WS_VISIBLE | WS_BORDER |
                          WS_VSCROLL | WS_HSCROLL |
@@ -118,7 +121,7 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
   switch (msg)
   {
     case WM_CREATE:
-      CreateDriveButtons(hWnd, ((LPCREATESTRUCT)lParam)->hInstance);
+      CreateControls(hWnd, ((LPCREATESTRUCT)lParam)->hInstance);
       SelectDrive(hWnd, _getdrive() - 1);
       return 0;
 
