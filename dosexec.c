@@ -139,6 +139,16 @@ static void OpenSelection(HWND hWnd)
 
     ListDir();
   }
+  else
+  {
+    // it's a file
+    char path[_MAX_PATH]; // full path to selected file
+    lstrcpy(path, g_curDir);
+    if (g_curDir[lstrlen(g_curDir) - 1] != '\\')
+      lstrcat(path, "\\"); // add path separator if needed
+    lstrcat(path, item);
+    WinExec(path, SW_SHOWNORMAL); // execute selected file
+  }
 }
 
 LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
