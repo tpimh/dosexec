@@ -11,3 +11,10 @@ An attempt to recreate MS-DOS Executive from Windows 3.0.
 - List files and directories in current directory
 - Change current directory
 - Execute files
+
+## Key bindings
+
+- <kbd>Ctrl</kbd> + letter: switch to corresponding drive
+- Arrow keys: navigate through file list
+- <kbd>Enter</kbd>: open selected file or directory
+- <kbd>Backspace</kbd>: go up one directory level

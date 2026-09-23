@@ -10,6 +10,10 @@
 #define IDC_PATH_LABEL  126
 // File list box control ID
 #define IDC_FILELISTBOX 127
+// Enter key control ID
+#define IDC_DESCEND     128
+// Backspace key control ID
+#define IDC_ASCEND      129
 
 // Button pixel metrics
 #define DRIVE_BTN_W   32
@@ -79,6 +83,8 @@ static void ListDir(void)
     // clear first
     SendMessage(g_hList, LB_RESETCONTENT, 0, 0L);
     SendMessage(g_hList, LB_DIR, DDL_READWRITE | DDL_DIRECTORY, (LPARAM)(LPSTR)"*.*");
+    // set focus to file list box
+    SetFocus(g_hList);
   }
 
   if (g_hPath)
@@ -91,6 +97,9 @@ static void SelectDrive(HWND hWnd, int drive)
 {
   if (g_curDrive == drive)
     return; // do nothing if the drive is already selected
+
+  if (GetDriveType(drive) == 0)
+    return; // do nothing if drive not present
 
   // change the current drive
   if (_chdrive(drive + 1) != 0)
@@ -166,9 +175,17 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
         SelectDrive(hWnd, wParam - IDC_DRIVE_BASE);
         return 0;
       }
-      else if (wParam == IDC_FILELISTBOX && HIWORD(lParam) == LBN_DBLCLK)
+      else if ((wParam == IDC_FILELISTBOX && HIWORD(lParam) == LBN_DBLCLK) || 
+               (wParam == IDC_DESCEND))
       {
         OpenSelection(hWnd);
+        return 0;
+      }
+      else if (wParam == IDC_ASCEND)
+      {
+        // ascend one level
+        if (_chdir("..") == 0 && _getcwd(g_curDir, _MAX_PATH) != NULL)
+          ListDir();
         return 0;
       }
       break;
@@ -184,6 +201,12 @@ LONG FAR PASCAL __export WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
                    LOWORD(lParam), HIWORD(lParam) - FILELIST_TOP, TRUE);
       return 0;
 
+    case WM_SETFOCUS:
+      // keep focus on file list box
+      if (g_hList)
+        SetFocus(g_hList);
+      return 0;
+
     case WM_DESTROY:
       PostQuitMessage(0);
       return 0;
@@ -196,6 +219,7 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 {
   WNDCLASS wc;
   HWND     hWnd;
+  HACCEL   hAccel;
   MSG      msg;
 
   if (!hPrevInstance)
@@ -220,14 +244,16 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   if (!hWnd)
     return FALSE;
 
+  hAccel = LoadAccelerators(hInstance, MAKEINTRESOURCE(1));
   ShowWindow(hWnd, nCmdShow);
   UpdateWindow(hWnd);
 
   while (GetMessage(&msg, NULL, 0, 0))
-  {
-    TranslateMessage(&msg);
-    DispatchMessage(&msg);
-  }
+    if (!TranslateAccelerator(hWnd, hAccel, &msg))
+    {
+      TranslateMessage(&msg);
+      DispatchMessage(&msg);
+    }
 
   return (int)msg.wParam;
 }

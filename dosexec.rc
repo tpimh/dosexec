@@ -1,1 +1,35 @@
+#include "windows.h"
+
 1 ICON DISCARDABLE MOVEABLE "dosexec.ico"
+
+1 ACCELERATORS
+BEGIN
+  "A",        100,  VIRTKEY,  CONTROL
+  "B",        101,  VIRTKEY,  CONTROL
+  "C",        102,  VIRTKEY,  CONTROL
+  "D",        103,  VIRTKEY,  CONTROL
+  "E",        104,  VIRTKEY,  CONTROL
+  "F",        105,  VIRTKEY,  CONTROL
+  "G",        106,  VIRTKEY,  CONTROL
+  "H",        107,  VIRTKEY,  CONTROL
+  "I",        108,  VIRTKEY,  CONTROL
+  "J",        109,  VIRTKEY,  CONTROL
+  "K",        110,  VIRTKEY,  CONTROL
+  "L",        111,  VIRTKEY,  CONTROL
+  "M",        112,  VIRTKEY,  CONTROL
+  "N",        113,  VIRTKEY,  CONTROL
+  "O",        114,  VIRTKEY,  CONTROL
+  "P",        115,  VIRTKEY,  CONTROL
+  "Q",        116,  VIRTKEY,  CONTROL
+  "R",        117,  VIRTKEY,  CONTROL
+  "S",        118,  VIRTKEY,  CONTROL
+  "T",        119,  VIRTKEY,  CONTROL
+  "U",        120,  VIRTKEY,  CONTROL
+  "V",        121,  VIRTKEY,  CONTROL
+  "W",        122,  VIRTKEY,  CONTROL
+  "X",        123,  VIRTKEY,  CONTROL
+  "Y",        124,  VIRTKEY,  CONTROL
+  "Z",        125,  VIRTKEY,  CONTROL
+  VK_RETURN,  128,  VIRTKEY
+  VK_BACK,    129,  VIRTKEY
+END
