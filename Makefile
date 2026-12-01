@@ -7,7 +7,7 @@ RC       = wrc
 LINK     = wlink
 CFLAGS   = -zWs -os -bt=windows
 RESBIND  = -30
-RCFLAGS  = -30 -ad -r
+RCFLAGS  = -30 -ad -r -bt=windows
 SEGMENTS = seg TYPE CODE PR MOV DIS, TYPE DATA PR MOV
 LDFLAGS  = name $(NAME) sys windows op st=4096 FIL $(NAME).obj $(SEGMENTS)
 CLEAN    = .SYMBOLIC
