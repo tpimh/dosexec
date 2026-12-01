@@ -1,0 +1,31 @@
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - toolchain: msvc
+            cmd: nmake
+          - toolchain: ow
+            cmd: wmake
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build (${{ matrix.toolchain }})
+        shell: bash
+        run: |
+          docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/tpimh/win16-ci:${{ matrix.toolchain }} ${{ matrix.cmd }} 2>&1 \
+            | { grep -vE 'Open Watcom|All [Rr]ights [Rr]eserved|Version 2\.0 beta|open-watcom-v2#readme|Microsoft \(R\)|^[[:space:]]*$' || true; }
+          test -s dosexec.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dosexec-${{ matrix.toolchain }}
+          path: dosexec.exe
+          if-no-files-found: error

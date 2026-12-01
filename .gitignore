@@ -1,0 +1,16 @@
+# obj
+*.[oO][bB][jJ]
+# res
+*.[rR][eE][sS]
+# exe
+*.[eE][xX][eE]
+# err
+*.[eE][rR][rR]
+# map
+*.[mM][aA][pP]
+# lib
+*.[lL][iI][bB]
+# sym
+*.[sS][yY][mM]
+# lst
+*.[lL][sS][tT]
