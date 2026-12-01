@@ -5,7 +5,7 @@ NAME = dosexec
 CC       = wcc
 RC       = wrc
 LINK     = wlink
-CFLAGS   = -zWs -os -bt=windows
+CFLAGS   = -zWs -os -bt=windows -fo=.obj
 RESBIND  = -30
 RCFLAGS  = -30 -ad -r -bt=windows
 SEGMENTS = seg TYPE CODE PR MOV DIS, TYPE DATA PR MOV
@@ -24,6 +24,14 @@ LDFLAGS  = /NOD /PACKC:61440 /STACK:4096 /ALIGN:16 /ONERROR:NOEXE $(NAME).obj, $
 CLEAN    =
 !endif
 
+!ifdef __UNIX__
+RM       = rm -f
+NULL     = /dev/null
+!else
+RM       = del
+NULL     = nul
+!endif
+
 all: $(NAME).exe
 
 $(NAME).obj: $(NAME).c
@@ -37,7 +45,7 @@ $(NAME).exe: $(NAME).obj $(NAME).res
 	$(RC) $(RESBIND) $(NAME).res $(NAME).exe
 
 clean: $(CLEAN)
-	@del *.obj 2>nul
-	@del *.res 2>nul
-	@del *.exe 2>nul
-	@del *.err 2>nul
+	@$(RM) *.obj 2>$(NULL)
+	@$(RM) *.res 2>$(NULL)
+	@$(RM) *.exe 2>$(NULL)
+	@$(RM) *.err 2>$(NULL)
