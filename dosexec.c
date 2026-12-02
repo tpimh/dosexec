@@ -95,19 +95,16 @@ static void ListDir(void)
 // Select the specified drive and update the UI accordingly
 static void SelectDrive(HWND hWnd, int drive)
 {
-  if (g_curDrive == drive)
-    return; // do nothing if the drive is already selected
-
-  if (GetDriveType(drive) == 0)
-    return; // do nothing if drive not present
-
-  // change the current drive
-  if (_chdrive(drive + 1) != 0)
-    return; // do nothing if failed
-
-  // update the current directory
-  if (_getcwd(g_curDir, _MAX_PATH) == NULL)
-    return; // do nothing if failed
+  // check the drive, change to it and read its current directory
+  if (GetDriveType(drive) == 0 ||
+      _chdrive(drive + 1) != 0 ||
+      _getcwd(g_curDir, _MAX_PATH) == NULL)
+  {
+    // if anything of the above fails, switch back to the previous drive
+    if (g_curDrive >= 0 && drive != g_curDrive)
+      SelectDrive(hWnd, g_curDrive);
+    return;
+  }
 
   if (g_curDrive >= 0)
     // remove pressed state from the previously selected drive button
